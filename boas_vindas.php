@@ -18,22 +18,6 @@ $stmt_user->execute();
 $result_user = $stmt_user->get_result();
 $usuario = $result_user->fetch_assoc();
 
-// atualiza foto de perfil  
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['editar_perfil'])) {
-    if (isset($_FILES['foto']) && $_FILES['foto']['error'] === 0) {
-        $extensao = pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
-        $nome_arquivo = "perfil_" . $usuario_id . "." . $extensao;
-        $caminho = "uploads/" . $nome_arquivo;
-        move_uploaded_file($_FILES['foto']['tmp_name'], $caminho);
-
-        $stmt_foto = $conn->prepare("UPDATE usuario SET perfil_img = ? WHERE id = ?");
-        $stmt_foto->bind_param("si", $caminho, $usuario_id);
-        $stmt_foto->execute();
-
-        $usuario['perfil_img'] = $caminho;
-    }
-}
-
 // variável de aviso
 $aviso = "";
 
