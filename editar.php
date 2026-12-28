@@ -24,14 +24,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['acao']) && $_POST['ac
     $caminho = $usuario['perfil_img']; // mantém a foto antiga se não trocar
 
        // se enviou nova foto
-    if (isset($_FILES['foto']) && $_FILES['foto']['error'] === 0) {
+    $erro_foto = "";
+    if (isset($_FILES['foto']) && $_FILES['foto']['error'] !== UPLOAD_ERR_NO_FILE) {
         $tipos = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'];
-        $info = getimagesize($_FILES['foto']['tmp_name']);
+        $info = $_FILES['foto']['error'] === 0 ? getimagesize($_FILES['foto']['tmp_name']) : false;
 
-        // só salva se o conteúdo for uma imagem permitida
         if ($info && isset($tipos[$info[2]])) {
             $caminho = "uploads/perfil_" . $usuario_id . "." . $tipos[$info[2]];
             move_uploaded_file($_FILES['foto']['tmp_name'], $caminho);
+        } else {
+            $erro_foto = "Erro na foto: envie uma imagem JPG, PNG ou GIF de tamanho menor que o limite do servidor.";
         }
     }
 
@@ -46,7 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['acao']) && $_POST['ac
     }
 
     if ($stmt_up->execute()) {
-        $msg = "Perfil atualizado!";
+        $msg = $erro_foto ?: "Perfil atualizado!";
         $_SESSION['usuario'] = $novo_nome;
         $usuario['nome'] = $novo_nome;
         $usuario['perfil_img'] = $caminho;
