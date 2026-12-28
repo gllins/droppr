@@ -23,12 +23,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['acao']) && $_POST['ac
     $nova_senha = $_POST['senha'];
     $caminho = $usuario['perfil_img']; // mantém a foto antiga se não trocar
 
-    // se enviou nova foto
+       // se enviou nova foto
     if (isset($_FILES['foto']) && $_FILES['foto']['error'] === 0) {
-        $extensao = pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION);
-        $nome_arquivo = "perfil_" . $usuario_id . "." . $extensao;
-        $caminho = "uploads/" . $nome_arquivo;
-        move_uploaded_file($_FILES['foto']['tmp_name'], $caminho);
+        $tipos = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'];
+        $info = getimagesize($_FILES['foto']['tmp_name']);
+
+        // só salva se o conteúdo for uma imagem permitida
+        if ($info && isset($tipos[$info[2]])) {
+            $caminho = "uploads/perfil_" . $usuario_id . "." . $tipos[$info[2]];
+            move_uploaded_file($_FILES['foto']['tmp_name'], $caminho);
+        }
     }
 
     // se senha não for vazia, dá update
