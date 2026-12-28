@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS `usuario` (
   `senha` varchar(225) DEFAULT NULL,
   `tentativas` int DEFAULT '0',
   `bloqueado` tinyint(1) DEFAULT '0',
-  `perfil_img` varchar(255) DEFAULT 'uploads/default.png',
+  `perfil_img` varchar(255) DEFAULT 'uploads/default.png',   `token_hash` varchar(64) DEFAULT NULL,
+  `token_expira` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

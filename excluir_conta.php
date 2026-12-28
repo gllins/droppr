@@ -1,38 +1,40 @@
 <?php
 session_start();
 include("conexao.php");
+
 if (!isset($_SESSION['usuario_id'])) {
     header("Location: index.php");
     exit;
 }
 
-$usuario_id = $_SESSION['usuario_id'];
+$id = $_SESSION['usuario_id'];
 
-// exclui msg do user deletado
-$stmt = $conn->prepare("DELETE FROM mensagens WHERE usuario_id = ?");
-$stmt->bind_param("i", $usuario_id);
+// confere a senha antes de apagar
+$stmt = $conn->prepare("SELECT senha FROM usuario WHERE id = ?");
+$stmt->bind_param("i", $id);
 $stmt->execute();
-$stmt->close();
+$usuario = $stmt->get_result()->fetch_assoc();
 
-// exclui as curtidas do user deletado
-$stmt = $conn->prepare("DELETE FROM curtidas WHERE usuario_id = ?");
-$stmt->bind_param("i", $usuario_id);
-$stmt->execute();
-$stmt->close();
+if (!$usuario || !password_verify($_POST['senha_excluir'] ?? '', $usuario['senha'])) {
+    header("Location: editar.php?erro=senha");
+    exit;
+}
 
-// exclui os relacionamentos do user deletado
-$stmt = $conn->prepare("DELETE FROM seguindo WHERE usuario_id = ? OR amigo_id = ?");
-$stmt->bind_param("ii", $usuario_id, $usuario_id);
-$stmt->execute();
-$stmt->close();
+// a ordem importa: as mensagens são apagadas depois do que depende delas
+$comandos = [
+    "DELETE FROM comentarios WHERE usuario_id = ? OR mensagem_id IN (SELECT id FROM mensagens WHERE usuario_id = ?)",
+    "DELETE FROM curtidas WHERE usuario_id = ? OR mensagem_id IN (SELECT id FROM mensagens WHERE usuario_id = ?)",
+    "DELETE FROM seguindo WHERE usuario_id = ? OR amigo_id = ?",
+    "DELETE FROM mensagens WHERE usuario_id = ? AND usuario_id = ?",
+    "DELETE FROM usuario WHERE id = ? AND id = ?"
+];
 
-// exclui o user deletado
-$stmt = $conn->prepare("DELETE FROM usuario WHERE id = ?");
-$stmt->bind_param("i", $usuario_id);
-$stmt->execute();
-$stmt->close();
-// destrói sessão e leva pra tela inicial
+foreach ($comandos as $sql) {
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param("ii", $id, $id);
+    $stmt->execute();
+}
+
 session_destroy();
 header("Location: index.php?msg=conta_excluida");
 exit;
-?>

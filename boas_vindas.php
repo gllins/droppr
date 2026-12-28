@@ -1,5 +1,5 @@
-<?php  
-session_start();  
+<?php
+session_start();
 include("conexao.php");
 
 // verifica se o usuário está logado
@@ -73,15 +73,16 @@ $res2 = $stmt_count2->get_result();
 if ($res2) {
     $total_msgs = $res2->fetch_assoc()['total'];
 }
-?>  
+?>
 
-<!DOCTYPE html>  
-<html lang="pt-BR">  
-<head>  
-    <meta charset="UTF-8">  
-    <title>Boas-vindas</title>  
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Boas-vindas</title>
     <style>
-      :root {
+        :root {
             --main-color: #015f4b;
             --bg-color: #15202b;
             --text-color: #e7e9ea;
@@ -89,6 +90,7 @@ if ($res2) {
             --border-color: #38444d;
             --hover-bg: rgba(1, 95, 75, 0.1);
         }
+
         * {
             margin: 0;
             padding: 0;
@@ -185,7 +187,9 @@ if ($res2) {
             border-color: var(--main-color);
         }
 
-        input[type="submit"], button, .btn {
+        input[type="submit"],
+        button,
+        .btn {
             background-color: var(--text-color);
             color: var(--main-color);
             border: 1px solid var(--main-color);
@@ -300,82 +304,84 @@ if ($res2) {
             }
         }
     </style>
-</head>  
-<body>  
-<div class="container">  
-    <div class="header">
-        <h1>Olá, <?php echo htmlspecialchars($nome_usuario); ?>!</h1>
-    </div>
+</head>
 
-    <div class="perfil">  
-        <img src="<?php echo htmlspecialchars($usuario['perfil_img']); ?>" alt="Foto de Perfil" class="foto-perfil">  
-        <h1><?php echo htmlspecialchars($nome_usuario); ?></h1>  
-    </div>  
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Olá, <?php echo htmlspecialchars($nome_usuario); ?>!</h1>
+        </div>
 
-    <div class="msg-info" id="contador-mensagens" data-total="<?php echo $total_msgs; ?>" data-max="40">
-        <?php
+        <div class="perfil">
+            <img src="<?php echo htmlspecialchars($usuario['perfil_img']); ?>" alt="Foto de Perfil" class="foto-perfil">
+            <h1><?php echo htmlspecialchars($nome_usuario); ?></h1>
+        </div>
+
+        <div class="msg-info" id="contador-mensagens" data-total="<?php echo $total_msgs; ?>" data-max="40">
+            <?php
             $restantes = max(0, 40 - $total_msgs);
             echo "Você tem <strong>{$total_msgs}</strong> mensagens. Restam <strong>{$restantes}</strong> envios (limite 40).";
-        ?>
+            ?>
+        </div>
+
+        <?php if (!empty($aviso)): ?>
+            <div class="aviso"><?php echo $aviso; ?></div>
+        <?php endif; ?>
+
+        <form method="POST" action="">
+            <label for="mensagem">Escreva sua mensagem:</label>
+            <!-- textarea sempre limpo -->
+            <textarea name="mensagem" id="mensagem" rows="4" maxlength="140" required></textarea>
+            <input id="enviar-btn" type="submit" value="Enviar Mensagem" <?php echo ($total_msgs >= 40) ? "disabled" : ""; ?>>
+        </form>
+
+        <h3>Suas mensagens:</h3>
+        <?php if ($mensagens->num_rows > 0): ?>
+            <ul>
+                <?php while ($row = $mensagens->fetch_assoc()): ?>
+                    <li class="mensagem">
+                        <img src="<?php echo htmlspecialchars($row['perfil_img']); ?>" alt="Foto de Perfil" class="foto-perfil">
+                        <div>
+                            <strong><?php echo htmlspecialchars($row['nome']); ?> - <?php echo $row['data_envio']; ?></strong>
+                            <p><?php echo htmlspecialchars($row['mensagem']); ?></p>
+                            <div class="mensagem-acoes">
+                                <a href="curtir.php?mensagem_id=<?php echo $row['id']; ?>">
+                                    <?php echo ($row['ja_curtiu'] > 0) ? "Descurtir" : "Curtir"; ?>
+                                </a>
+                                <span>(<?php echo $row['total_curtidas']; ?>)</span> |
+                                <a href="comentarios.php?mensagem_id=<?php echo $row['id']; ?>">Comentários</a> <span>(<?php echo $row['total_comentarios']; ?>)</span> |
+                                <a href="editar_msg.php?mensagem_id=<?php echo $row['id']; ?>">Editar</a> |
+                                <a href="excluir_msg.php?mensagem_id=<?php echo $row['id']; ?>"
+                                    onclick="return confirm('Tem certeza que deseja excluir esta mensagem?');">
+                                    Excluir
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                <?php endwhile; ?>
+            </ul>
+        <?php else: ?>
+            <p>Você ainda não enviou mensagens.</p>
+        <?php endif; ?>
+
+        <div class="nav">
+            <a href="encontrar.php">Encontrar usuários</a> |
+            <a href="feed_amigos.php">Ver feed dos amigos</a> |
+            <a href="editar.php">Editar Perfil</a> |
+            <a href="sair.php">Sair</a>
+        </div>
+
     </div>
 
-    <?php if (!empty($aviso)): ?>
-        <div class="aviso"><?php echo $aviso; ?></div>
-    <?php endif; ?>
+    <!-- limpa textarea após enviar msg -->
+    <script>
+        document.getElementById("enviar-btn").addEventListener("click", function() {
+            setTimeout(() => {
+                document.getElementById("mensagem").value = "";
+            }, 50);
+        });
+    </script>
 
-    <form method="POST" action="">  
-        <label for="mensagem">Escreva sua mensagem:</label>  
-        <!-- textarea sempre limpo -->
-        <textarea name="mensagem" id="mensagem" rows="4" maxlength="140" required></textarea>  
-        <input id="enviar-btn" type="submit" value="Enviar Mensagem" <?php echo ($total_msgs >= 40) ? "disabled" : ""; ?>>  
-    </form>  
+</body>
 
-    <h3>Suas mensagens:</h3>  
-    <?php if ($mensagens->num_rows > 0): ?>  
-        <ul>  
-            <?php while ($row = $mensagens->fetch_assoc()): ?>  
-            <li class="mensagem">
-                <img src="<?php echo htmlspecialchars($row['perfil_img']); ?>" alt="Foto de Perfil" class="foto-perfil">
-                <div>
-                    <strong><?php echo htmlspecialchars($row['nome']); ?> - <?php echo $row['data_envio']; ?></strong>
-                    <p><?php echo htmlspecialchars($row['mensagem']); ?></p>
-                    <div class="mensagem-acoes">
-                        <a href="curtir.php?mensagem_id=<?php echo $row['id']; ?>">
-                            <?php echo ($row['ja_curtiu'] > 0) ? "Descurtir" : "Curtir"; ?>
-                        </a>
-                        <span>(<?php echo $row['total_curtidas']; ?>)</span> | 
-                        <a href="comentarios.php?mensagem_id=<?php echo $row['id']; ?>">Comentários</a> <span>(<?php echo $row['total_comentarios']; ?>)</span> |
-                        <a href="editar_msg.php?mensagem_id=<?php echo $row['id']; ?>">Editar</a> |
-                        <a href="excluir_msg.php?mensagem_id=<?php echo $row['id']; ?>" 
-                           onclick="return confirm('Tem certeza que deseja excluir esta mensagem?');">
-                           Excluir
-                        </a>
-                    </div>
-                </div>
-            </li> 
-            <?php endwhile; ?>  
-        </ul>  
-    <?php else: ?>  
-        <p>Você ainda não enviou mensagens.</p>  
-    <?php endif; ?>  
-
-    <div class="nav">  
-        <a href="encontrar.php">Encontrar usuários</a> |
-        <a href="feed_amigos.php">Ver feed dos amigos</a> |
-        <a href="editar.php">Editar Perfil</a> |
-        <a href="index.php">Sair</a>  
-    </div>
-
-</div>  
-
-<!-- limpa textarea após enviar msg -->
-<script>
-document.getElementById("enviar-btn").addEventListener("click", function() {
-    setTimeout(() => {
-        document.getElementById("mensagem").value = "";
-    }, 50);
-});
-</script>
-
-</body>  
 </html>

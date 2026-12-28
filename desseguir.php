@@ -1,5 +1,9 @@
 <?php
 session_start();
+if (!isset($_SESSION['usuario_id'])) {
+    header("Location: login.html");
+    exit;
+}
 include("conexao.php");
 
 // remove amigo
@@ -12,4 +16,3 @@ $stmt->execute();
 
 header("Location: encontrar.php");
 exit;
-?>

@@ -1,5 +1,9 @@
 <?php
 session_start();
+if (!isset($_SESSION['usuario_id'])) {
+    header("Location: login.html");
+    exit;
+}
 // Conexão com o banco
 $host = 'localhost';
 $db = 'droppr';
@@ -18,4 +22,3 @@ $stmt->execute();
 
 header("Location: encontrar.php"); // volta para a página de encontrar usuários
 exit;
-?>
