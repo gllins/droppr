@@ -2,7 +2,7 @@
 session_start();
 include("conexao.php");
 if (!isset($_SESSION['usuario_id'])) {
-    header("Location: tela_inicial.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -31,9 +31,8 @@ $stmt = $conn->prepare("DELETE FROM usuario WHERE id = ?");
 $stmt->bind_param("i", $usuario_id);
 $stmt->execute();
 $stmt->close();
-
 // destrói sessão e leva pra tela inicial
 session_destroy();
-header("Location: tela_inicial.php?msg=conta_excluida");
+header("Location: index.php?msg=conta_excluida");
 exit;
 ?>
