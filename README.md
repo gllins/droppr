@@ -27,7 +27,7 @@ PHP, MySQL, HTML, CSS, JavaScript e PHPMailer.
 Os links enviados por e-mail apontam para `localhost`. Para outro endereço, altere `email.php` e `enviar_link.php`.
 
 ## Autoria
-Desenvolvido por **Maria Giulia Lins de Lucena**.
+Desenvolvido por **Giulia Lins**.
 
 ## Licenças
 O Droppr está sob a [licença MIT](LICENSE). A biblioteca [PHPMailer](https://github.com/PHPMailer/PHPMailer), incluída na pasta `PHPMailer/`, é distribuída sob a [LGPL 2.1](PHPMailer/LICENSE).
