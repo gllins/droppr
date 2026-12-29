@@ -1,61 +1,33 @@
-# Droppr — Mini Rede Social em PHP
+# Droppr: mini rede social em PHP
 
-Droppr é uma mini rede social inspirada no Twitter, o projeto iniciou como trabalho da disciplina Web II no curso de Análise e Desenvolvimento de Sistemas, e posteriormente
-foi ampliado e refinado para compor meu portifólio profissional.  
-O objetivo é demonstrar habilidades em backend, CRUD completo, autenticação de usuários e integração com banco de dados MySQL, utilizando PHP puro.
-
----
-
-## Sobre o Projeto
-O Droppr permite que usuários criem contas, façam login, publiquem mensagens curtas (“drops”), sigam outros usuários, curtam posts, comentem e interajam dentro de um feed atualizado.  
-É um projeto focado em lógica, organização e fluxo completo de uma aplicação web real.
-
----
+Rede social inspirada no Twitter. Começou como trabalho da disciplina Web II, no curso de Análise e Desenvolvimento de Sistemas, e depois foi ampliada para o meu portfólio.
 
 ## Funcionalidades
-- Cadastro e login de usuários  
-- Edição de perfil  
-- Criar e excluir posts (drops)  
-- Curtir e descurtir publicações  
-- Comentar em publicações  
-- Encontrar usuários 
-- Seguir e deixar de seguir usuários 
-- Feed de amigos  
+- Cadastro com confirmação por e-mail, login e redefinição de senha
+- Bloqueio temporário após 3 senhas erradas
+- Perfil com foto, bio e nome de usuário
+- Drops de até 140 caracteres, com imagem, edição, exclusão e drop fixado
+- Curtidas, comentários, respostas e redrops
+- Menções com @ e notificações
+- Seguir usuários, feed de amigos e busca com paginação
+- Exclusão de conta
+- Proteção CSRF e senhas armazenadas com hash
 
----
+## Tecnologias
+PHP, MySQL, HTML, CSS, JavaScript e PHPMailer.
 
-## Tecnologias Utilizadas
-- **PHP**  
-- **MySQL**  
-- **HTML5**  
-- **CSS3**  
-- **JavaScript**
+## Como executar
+1. Instale o WAMP, XAMPP ou Laragon (PHP 8 ou superior).
+2. Copie a pasta `droppr` para o diretório do servidor (`www` ou `htdocs`).
+3. No phpMyAdmin, crie o banco `droppr` e importe `database/droppr.sql`.
+4. Ajuste as credenciais do banco em `conexao.php`, se necessário.
+5. Preencha `config_email.exemplo.php` com um Gmail e uma [senha de app](https://support.google.com/accounts/answer/185833).
+6. Acesse `http://localhost/droppr`.
 
----
+Os links enviados por e-mail apontam para `localhost`. Para outro endereço, altere `email.php` e `enviar_link.php`.
 
-## Como Executar o Projeto
-1. Coloque os arquivos do projeto em um servidor local (WAMP, XAMPP, Laragon etc.).
-2. Crie o banco *droppr*.
-3. Importe o arquivo *droppr.sql* (UTF-8) via phpMyAdmin.
-4. Configure suas credenciais de banco no arquivo *conexao.php*.
-5. Verifique se a pasta *uploads/* tem permissão de escrita.
-6. Abra *http://localhost/droppr*.
+## Autoria
+Desenvolvido por **Maria Giulia Lins de Lucena**.
 
-## Autor
-Desemvolvido por **Maria Giulia Lins**;
-Projeto iniciado na disciplina **WEB II** e posteriormente ampliado para portifólio.
-
-## Licença
-Este projeto está sob a licença MIT.
-
-
-
-
-
-
-
-
-
-1. Coloque os arquivos do projeto em um servidor local (WAMP, XAMPP, Laragon etc.).
-2. Importe o arquivo **`droppr.sql`** via phpMyAdmin.
-3. Configure suas credenciais de banco no arquivo:
+## Licenças
+O Droppr está sob a [licença MIT](LICENSE). A biblioteca [PHPMailer](https://github.com/PHPMailer/PHPMailer), incluída na pasta `PHPMailer/`, é distribuída sob a [LGPL 2.1](PHPMailer/LICENSE).
